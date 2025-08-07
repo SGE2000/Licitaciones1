@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador de Documentos para Licitaciones</title>
+    <style>
+        :root {
+            --primary: #1a3a6c;
+            --secondary: #2c5282;
+            --accent: #4a7bc3;
+            --light: #f0f7ff;
+            --dark: #0a1a2f;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f8fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 30px 0;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+        
+        .step-container {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .active-step {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 1.1rem;
+        }
+        
+        input[type="text"],
+        input[type="email"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            border-color: var(--accent);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(74, 123, 195, 0.2);
+        }
+        
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .btn {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            padding: 14px 28px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+        
+        .btn:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .btn-container {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background-color: #e1e8ed;
+            border-radius: 5px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: var(--accent);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .file-upload {
+            border: 2px dashed #cbd5e0;
+            border-radius: 10px;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 25px;
+            background-color: #f8fafc;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .file-upload:hover {
+            border-color: var(--accent);
+            background-color: #edf2f7;
+        }
+        
+        .file-upload i {
+            font-size: 3rem;
+            color: var(--accent);
+            margin-bottom: 15px;
+        }
+        
+        .requirements-section {
+            margin-top: 30px;
+            display: none;
+        }
+        
+        .category {
+            margin-bottom: 30px;
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 20px;
+            border-left: 4px solid var(--accent);
+        }
+        
+        .category h3 {
+            margin-bottom: 15px;
+            color: var(--primary);
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e1e8ed;
+        }
+        
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+        }
+        
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .checkbox-item input {
+            margin-right: 10px;
+            width: 20px;
+            height: 20px;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 30px;
+            display: none;
+        }
+        
+        .spinner {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid var(--accent);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        .results {
+            display: none;
+            text-align: center;
+            padding: 30px;
+        }
+        
+        .results h2 {
+            margin-bottom: 20px;
+            color: var(--primary);
+        }
+        
+        .document-card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin: 20px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            text-align: left;
+        }
+        
+        .document-card h3 {
+            margin-bottom: 15px;
+            color: var(--secondary);
+        }
+        
+        .document-card ul {
+            padding-left: 25px;
+            margin-bottom: 20px;
+        }
+        
+        .document-card li {
+            margin-bottom: 10px;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .btn-container {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .btn {
+                width: 100%;
+                margin: 5px 0;
+            }
+            
+            .checkbox-group {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Generador de Documentos para Licitaciones</h1>
+            <p>Complete la información requerida para generar su documentación</p>
+        </header>
+        
+        <div class="progress-bar">
+            <div class="progress" id="progress"></div>
+        </div>
+        
+        <!-- Paso 1: Nombre del Oferente -->
+        <div id="step1" class="step-container active-step">
+            <div class="form-group">
+                <label for="oferente">¿Cuál es el nombre del Oferente?</label>
+                <input type="text" id="oferente" placeholder="Ingrese el nombre completo del oferente" required>
+            </div>
+            <div class="btn-container">
+                <button class="btn" onclick="nextStep(2)">Siguiente</button>
+            </div>
+        </div>
+        
+        <!-- Paso 2: Empresas participantes -->
+        <div id="step2" class="step-container">
+            <div class="form-group">
+                <label for="empresas">¿Cuáles son los nombres de las empresas participantes? (Separe con comas)</label>
+                <textarea id="empresas" placeholder="Ej: Empresa S.A., Constructora XYZ Ltda., Servicios Generales S.A." required></textarea>
+            </div>
+            <div class="btn-container">
+                <button class="btn btn-secondary" onclick="prevStep(1)">Anterior</button>
+                <button class="btn" onclick="nextStep(3)">Siguiente</button>
+            </div>
+        </div>
+        
+        <!-- Paso 3: Representante Legal -->
+        <div id="step3" class="step-container">
+            <div class="form-group">
+                <label for="representante">¿Nombre del Representante Legal?</label>
+                <input type="text" id="representante" placeholder="Nombre completo del representante legal" required>
+            </div>
+            <div class="btn-container">
+                <button class="btn btn-secondary" onclick="prevStep(2)">Anterior</button>
+                <button class="btn" onclick="nextStep(4)">Siguiente</button>
+            </div>
+        </div>
+        
+        <!-- Paso 4: Dirección de la empresa -->
+        <div id="step4" class="step-container">
+            <div class="form-group">
+                <label for="direccion">¿Dirección de la empresa?</label>
+                <input type="text" id="direccion" placeholder="Dirección completa de la empresa" required>
+            </div>
+            <div class="btn-container">
+                <button class="btn btn-secondary" onclick="prevStep(3)">Anterior</button>
+                <button class="btn" onclick="nextStep(5)">Siguiente</button>
+            </div>
+        </div>
+        
+        <!-- Paso 5: Correo de contacto -->
+        <div id="step5" class="step-container">
+            <div class="form-group">
+                <label for="correo">¿Correo de contacto?</label>
+                <input type="email" id="correo" placeholder="correo@empresa.com" required>
+            </div>
+            <div class="btn-container">
+                <button class="btn btn-secondary" onclick="prevStep(4)">Anterior</button>
+                <button class="btn" onclick="nextStep(6)">Siguiente</button>
+            </div>
+        </div>
+        
+        <!-- Paso 6: Bases de licitación -->
+        <div id="step6" class="step-container">
+            <div class="form-group">
+                <label>Sube las bases de la licitación (DOCX/PDF)</label>
+                <div class="file-upload" onclick="document.getElementById('bases-file').click()">
+                    <i>📄</i>
+                    <p>Haz clic para subir el archivo</p>
+                    <p id="file-name">Ningún archivo seleccionado</p>
+                </div>
+                <input type="file" id="bases-file" accept=".docx,.pdf" style="display: none;">
+            </div>
+            <div class="btn-container">
+                <button class="btn btn-secondary" onclick="prevStep(5)">Anterior</button>
+                <button class="btn" onclick="analizarBases()">Analizar Bases</button>
+            </div>
+        </div>
+        
+        <!-- Análisis en progreso -->
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <h3>Analizando requisitos de las bases...</h3>
+            <p>Estamos identificando la documentación requerida para su oferta</p>
+        </div>
+        
+        <!-- Resultados del análisis -->
+        <div id="requirements" class="step-container">
+            <h2>Documentación Requerida</h2>
+            <p>Hemos identificado los siguientes requisitos en las bases de la licitación:</p>
+            
+            <div class="requirements-section">
+                <div class="category">
+                    <h3>📑 Documentación Legal</h3>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="doc1" checked>
+                            <label for="doc1">Acta de constitución de la empresa</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="doc2" checked>
+                            <label for="doc2">Poderes del representante legal</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="doc3" checked>
+                            <label for="doc3">Certificado de antecedentes</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="doc4" checked>
+                            <label for="doc4">RUT actualizado</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="category">
+                    <h3>💰 Documentación Financiera</h3>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="doc5" checked>
+                            <label for="doc5">Estados financieros últimos 2 años</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="doc6" checked>
+                            <label for="doc6">Certificación bancaria</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="doc7" checked>
+                            <label for="doc7">Declaración de capacidad económica</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="category">
+                    <h3>🔧 Documentación Técnica</h3>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="doc8" checked>
+                            <label for="doc8">Experiencia en proyectos similares</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="doc9" checked>
+                            <label for="doc9">Currículos del equipo técnico</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="doc10" checked>
+                            <label for="doc10">Metodología de trabajo</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="doc11" checked>
+                            <label for="doc11">Cronograma de ejecución</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="category">
+                    <h3>📊 Información Económica</h3>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="doc12" checked>
+                            <label for="doc12">Desglose de precios unitarios</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="doc13" checked>
+                            <label for="doc13">Presupuesto detallado</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="doc14" checked>
+                            <label for="doc14">Garantías ofrecidas</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="btn-container">
+                <button class="btn btn-secondary" onclick="prevStep(6)">Volver</button>
+                <button class="btn" onclick="generarDocumentos()">Generar Documentos</button>
+            </div>
+        </div>
+        
+        <!-- Resultados finales -->
+        <div id="results" class="results">
+            <h2>✅ Documentos Generados con Éxito</h2>
+            
+            <div class="document-card">
+                <h3>Resumen de Licitación</h3>
+                <ul>
+                    <li><strong>Oferente:</strong> <span id="resumen-oferente"></span></li>
+                    <li><strong>Empresas participantes:</strong> <span id="resumen-empresas"></span></li>
+                    <li><strong>Representante legal:</strong> <span id="resumen-representante"></span></li>
+                    <li><strong>Dirección:</strong> <span id="resumen-direccion"></span></li>
+                    <li><strong>Contacto:</strong> <span id="resumen-correo"></span></li>
+                </ul>
+                <button class="btn" onclick="descargarResumen()">Descargar Resumen (.docx)</button>
+            </div>
+            
+            <div class="document-card">
+                <h3>Documentación Completa de Oferta</h3>
+                <ul>
+                    <li>Portada según especificaciones de bases</li>
+                    <li>Índice detallado de documentación</li>
+                    <li>Portadas internas para cada sección</li>
+                    <li>Formatos oficiales para completar</li>
+                    <li>Secciones para cada tipo de documentación requerida</li>
+                </ul>
+                <button class="btn" onclick="descargarDocumentoCompleto()">Descargar Documento Completo (.docx)</button>
+            </div>
+            
+            <button class="btn btn-secondary" onclick="reiniciarProceso()">Realizar otra licitación</button>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        const steps = 7;
+        let currentStep = 1;
+        
+        // Configurar evento de selección de archivo
+        document.getElementById('bases-file').addEventListener('change', function(e) {
+            const fileName = e.target.files[0] ? e.target.files[0].name : 'Ningún archivo seleccionado';
+            document.getElementById('file-name').textContent = fileName;
+        });
+        
+        // Navegación entre pasos
+        function nextStep(step) {
+            // Validar campos requeridos
+            let valid = true;
+            if (step === 1) valid = validarCampo('oferente');
+            if (step === 2) valid = validarCampo('empresas');
+            if (step === 3) valid = validarCampo('representante');
+            if (step === 4) valid = validarCampo('direccion');
+            if (step === 5) valid = validarCampo('correo');
+            
+            if (!valid) return;
+            
+            document.getElementById(`step${currentStep}`).classList.remove('active-step');
+            currentStep = step;
+            document.getElementById(`step${currentStep}`).classList.add('active-step');
+            actualizarProgreso();
+        }
+        
+        function prevStep(step) {
+            document.getElementById(`step${currentStep}`).classList.remove('active-step');
+            currentStep = step;
+            document.getElementById(`step${currentStep}`).classList.add('active-step');
+            actualizarProgreso();
+        }
+        
+        // Validar campo requerido
+        function validarCampo(id) {
+            const campo = document.getElementById(id);
+            if (!campo.value.trim()) {
+                campo.style.borderColor = 'red';
+                campo.focus();
+                setTimeout(() => { campo.style.borderColor = '#e1e8ed'; }, 2000);
+                return false;
+            }
+            return true;
+        }
+        
+        // Actualizar barra de progreso
+        function actualizarProgreso() {
+            const porcentaje = (currentStep / steps) * 100;
+            document.getElementById('progress').style.width = `${porcentaje}%`;
+        }
+        
+        // Simular análisis de bases
+        function analizarBases() {
+            // Validar que se haya subido un archivo
+            const archivo = document.getElementById('bases-file').files[0];
+            if (!archivo) {
+                alert('Por favor, sube el archivo de bases de la licitación');
+                return;
+            }
+            
+            // Mostrar pantalla de carga
+            document.getElementById(`step${currentStep}`).classList.remove('active-step');
+            document.getElementById('loading').style.display = 'block';
+            
+            // Simular tiempo de análisis
+            setTimeout(() => {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('requirements').classList.add('active-step');
+                document.querySelector('.requirements-section').style.display = 'block';
+                currentStep = 7; // Paso de resultados
+                actualizarProgreso();
+            }, 2000);
+        }
+        
+        // Generar documentos
+        function generarDocumentos() {
+            // Mostrar resultados
+            document.getElementById('requirements').classList.remove('active-step');
+            document.getElementById('results').style.display = 'block';
+            
+            // Llenar resumen
+            document.getElementById('resumen-oferente').textContent = document.getElementById('oferente').value;
+            document.getElementById('resumen-empresas').textContent = document.getElementById('empresas').value;
+            document.getElementById('resumen-representante').textContent = document.getElementById('representante').value;
+            document.getElementById('resumen-direccion').textContent = document.getElementById('direccion').value;
+            document.getElementById('resumen-correo').textContent = document.getElementById('correo').value;
+            
+            currentStep = 8;
+            actualizarProgreso();
+        }
+        
+        // Descargar documentos (simulación)
+        function descargarResumen() {
+            alert('Descargando resumen de licitación.docx...\n\nEn una implementación real, se generaría un documento Word con los datos ingresados.');
+        }
+        
+        function descargarDocumentoCompleto() {
+            alert('Descargando documentación completa.docx...\n\nEn una implementación real, se generaría un documento estructurado con:\n- Portada según bases\n- Índice detallado\n- Portadas internas\n- Formatos para completar');
+        }
+        
+        // Reiniciar proceso
+        function reiniciarProceso() {
+            // Resetear formulario
+            document.getElementById('oferente').value = '';
+            document.getElementById('empresas').value = '';
+            document.getElementById('representante').value = '';
+            document.getElementById('direccion').value = '';
+            document.getElementById('correo').value = '';
+            document.getElementById('bases-file').value = '';
+            document.getElementById('file-name').textContent = 'Ningún archivo seleccionado';
+            
+            // Resetear UI
+            document.getElementById('results').style.display = 'none';
+            document.querySelector('.requirements-section').style.display = 'none';
+            document.getElementById('requirements').classList.remove('active-step');
+            
+            // Volver al paso 1
+            currentStep = 1;
+            document.getElementById('step1').classList.add('active-step');
+            actualizarProgreso();
+        }
+        
+        // Inicializar progreso
+        actualizarProgreso();
+    </script>
+</body>
+</html>
